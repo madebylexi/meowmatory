@@ -1,0 +1,450 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1025;
+  font-family: 'Pixelify Sans', monospace;
+}
+
+.app-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Main widget: design at 512, show at 1.5× */
+.window {
+  position: relative;
+  width: 650px;
+  height: 600px;
+  transform: scale(1.5);
+  transform-origin: center center;
+  transform: none;
+  flex-shrink: 0;
+}
+
+.bg {
+  width: 650px;
+  height: 600px;
+  transform: scale(1.4);
+  transform-origin: center center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ctrl {
+  position: absolute;
+  top: 83px;        /* near the title bar, not 80 */
+  width: 24px;      /* small, one icon wide */
+  height: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 50;
+}
+
+/* spacing ~28px apart, group on the right */
+.ctrl.minimize { right: 33px; }
+.ctrl.maximize { right: -11px; }
+.ctrl.close    { right: -53px; }
+
+
+/* Sidebar */
+.nav {
+  position: absolute;
+  left: -65px;
+  width: 65px;
+  height: 68px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 20;
+}
+.nav.timer    { top: 144px; }
+.nav.tasks    { top: 255px; }
+.nav.calendar { top: 360px; }
+.nav.settings { top: 460px; }
+
+
+
+
+
+/* Monitor (timer) */
+.monitor-area {
+  position: absolute;
+  left: 165px;
+  top: 311px;
+  width: 130px;
+  height: 100px;
+  z-index: 15;
+}
+
+.monitor-area.start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 22px;
+  gap: 6px;
+}
+
+.timer-input {
+  width: 78px;
+  height: 15px;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 18px;
+  text-align: center;
+  border: none;
+  outline: none;
+  background: #b2edb6;
+  color: #1a3a1a;
+  padding:  2px;
+  border-radius: 2px;
+}
+.timer-input::placeholder { color: #5a7a4a; font-size: 9px; }
+.timer-input.error { background: #e8b0b0; }
+
+.start-btn {
+  width: 56px;
+  height: 18px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.timer-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 8px;
+  color: #c04040;
+  background: rgba(255, 240, 240, 0.9);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
+.monitor-area.running {
+  padding-top: 25px;   /* bigger = time sits lower — try 24–36 */
+}
+
+.timer-display {
+  font-size: 13px;
+  line-height: 1;
+  /* optional nudge without moving the buttons */
+  margin-top: 3px;
+  margin-left: 45px;
+  
+}
+
+.restart-btn,
+.ff-btn {
+  position: absolute;
+  bottom: 43px;
+  width: 8px;
+  height: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 16;
+}
+.restart-btn { left: 77px; }
+.ff-btn { right: 64px; }
+
+/* —— Popups (big + centered) —— */
+.popup {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.4));
+}
+
+.popup-bg {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
+.popup-close {
+  position: absolute;
+  top: 358px;
+  right: 236px;
+  width: 32px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 55;
+}
+
+/* Tasks only */
+.tasks-popup .popup-bg {
+  width: 1000px;
+}
+
+.task-slots {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block !important;
+  z-index: 52;
+  pointer-events: none;
+}
+
+.task-slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 140px;
+  pointer-events: auto;
+}
+
+.task-slot input,
+.task-slot textarea {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 110px;
+  height: 36px;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 12px;
+  line-height: 1.2;
+  border: none;
+  background: transparent;
+  color: #3a2a4a;
+  outline: none;
+  resize: none;
+  overflow-y: auto;      /* scroll when text is long */
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* optional: thinner scrollbar */
+.task-slot textarea::-webkit-scrollbar {
+  width: 4px;
+}
+.task-slot textarea::-webkit-scrollbar-thumb {
+  background: #b08cc8;
+  border-radius: 2px;
+}
+
+/* move each bubble with left / top */
+.task-slot.slot-0 { left: 378px;  top: 422px; }
+.task-slot.slot-1 { left: 576px; top: 422px; }
+.task-slot.slot-2 { left: 378px;  top: 518px; }
+.task-slot.slot-3 { left: 568px; top: 616px; }
+.task-slot.slot-4 { left: 378px;  top: 618px; }
+.task-slot.slot-5 { left: 576px; top: 518px; }
+
+.task-slot .check {
+  width: 15px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: #2a8a2a;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.task-slot input {
+  flex: 1;
+  min-width: 0;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 14px;
+  border: none;
+  background: transparent;
+  color: #3a2a4a;
+  outline: none;
+}
+
+/* Calendar – large */
+.calendar-popup .popup-bg { width: 1000px; }
+
+.month-input {
+  position: absolute;
+  left: 410px;
+  top: 144px;
+  width: 232px;
+  height: 575px;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 16px;
+  text-align: center;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #3a2a4a;
+  z-index: 52;
+}
+.month-input::placeholder { color: #8a7a9a; }
+
+.cal-grid {
+  position: absolute;
+  left: 315px;
+  top: 463px;
+  width: 420px;
+  height: 250px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 4px;
+  z-index: 52;
+}
+
+.cal-day {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 9px;
+  line-height: 1.15;
+  color: #3a2a4a;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 12px 2px 2px 2px;
+}
+
+.cal-day::-webkit-scrollbar {
+  width: 3px;
+}
+.cal-day::-webkit-scrollbar-thumb {
+  background: #b08cc8;
+  border-radius: 2px;
+}
+
+
+/* Settings – large */
+.settings-popup .popup-bg { width: 1000px; }
+
+.toggle {
+  position: absolute;
+  right: 300px;
+  width: 64px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 52;
+}
+.notif-toggle { top: 455px; }
+.sound-toggle { top: 570px; }
+
+
+
+/* Timer done */
+.timer-done-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 10, 30, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.timer-done-card {
+  background: #f0e0f8;
+  border: 3px solid #b08cc8;
+  padding: 24px 32px;
+  text-align: center;
+  font-family: 'Pixelify Sans', monospace;
+  color: #3a2a4a;
+}
+.timer-done-card p { font-size: 18px; margin-bottom: 4px; }
+.timer-done-card .sub { font-size: 13px; margin-bottom: 14px; opacity: 0.8; }
+.timer-done-card button {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+  background: #c89ae0;
+  border: 2px solid #8a5aa0;
+  padding: 6px 18px;
+  cursor: pointer;
+  color: #2a1a3a;
+}
+
+.pause-btn {
+  position: absolute;
+  bottom: 43px;
+  left: 41px;
+  width: 8px;
+  height: 8px;
+  border: none;
+  background: rgba(57, 255, 20, 0.15) !important;
+  outline-offset: 1px;
+  cursor: pointer;
+  z-index: 16;
+}
+
+
+/* DEBUG: neon green rings on all click targets — delete when done 
+.ctrl,
+.nav,
+.start-btn,
+.restart-btn,
+.pause-btn,
+.ff-btn,
+.cal-day,
+.popup-close,
+.toggle,
+.task-slot .check {
+  outline: 2px solid #39ff14 !important;
+  outline-offset: 1px;
+  background: rgba(57, 255, 20, 0.15) !important;
+}
+
+
+*/
+
+/* drag the window from the main chrome / empty areas */
+.window {
+  -webkit-app-region: drag;
+}
+
+/* buttons must NOT drag — they need clicks */
+.ctrl,
+.nav,
+.start-btn,
+.pause-btn,
+.restart-btn,
+.ff-btn,
+.popup,
+.popup-close,
+.toggle,
+.task-slot,
+.task-slot input,
+.task-slot textarea,
+.timer-input,
+.month-input,
+.cal-day,
+.cal-grid,
+.monitor-area {
+  -webkit-app-region: no-drag;
+}
